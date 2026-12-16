@@ -1,0 +1,2 @@
+mitmproxy>=10
+uiautomation>=2.0
