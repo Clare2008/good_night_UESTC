@@ -72,7 +72,8 @@ python -m venv .venv
 5. **提交**（`--mode api`）：
    - 先查 `/daily-checkin/api/student-checkin-record/today`，若已是 `CHECKED_IN` 则直接提示无需重复；
    - 否则带 `Cookie: SESSION=<sessionId>`、`X-Checkin-Ticket: <ticket>`、`platform: h5` 调打卡接口，
-     body 为 `{latitude, longitude, reverseGeocode, clientTime, userAgent}`；
+     body 为 `{latitude, longitude, reverseGeocode, clientTime, userAgent, coordinateSystemCode:"gcj02", accuracy, locationDurationMs, networkTypeCode, locationEnabled, locationAuthorized, locationAccuracy, errorMessage}`
+     （必须带 `coordinateSystemCode`，否则服务端返回 4006「定位坐标系无效」）；
    - 成功后复核今日状态。
 6. **清理（无论成功失败）**：恢复系统代理、删除加入的根证书、停止 mitmdump、删除状态目录。
 

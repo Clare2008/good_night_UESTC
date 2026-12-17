@@ -63,7 +63,12 @@ PROXY_VALUE_NAMES = ("ProxyEnable", "ProxyServer", "ProxyOverride", "AutoConfigU
 # --------------------------------------------------------------------------- 基础工具
 
 def log(msg: str) -> None:
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
+    line = f"[{datetime.now().strftime('%H:%M:%S')}] {msg}"
+    try:
+        print(line, flush=True)
+    except UnicodeEncodeError:
+        enc = sys.stdout.encoding or "utf-8"
+        print(line.encode(enc, errors="replace").decode(enc, errors="replace"), flush=True)
 
 
 def mask_url(url: str) -> str:
@@ -1003,6 +1008,16 @@ def submit_checkin(state: dict) -> bool:
         "reverseGeocode": reverse,
         "clientTime": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "userAgent": UA,
+        # 站点 H5 的打卡请求还会携带整套定位信息（He() 合并定位诊断对象），
+        # 其中 coordinateSystemCode 缺失时服务端会返回 4006「定位坐标系无效」。
+        "coordinateSystemCode": "gcj02",
+        "accuracy": 86,
+        "locationDurationMs": 1189,
+        "networkTypeCode": "4g",
+        "locationEnabled": False,
+        "locationAuthorized": "",
+        "locationAccuracy": "",
+        "errorMessage": "",
     }
     h2 = dict(headers)
     h2.update({"Content-Type": "application/json", "X-Checkin-Ticket": ticket})
@@ -1012,7 +1027,7 @@ def submit_checkin(state: dict) -> bool:
     except Exception:
         j = {}
     if j.get("ok") and j.get("code") == 0:
-        log("打卡成功 ✅")
+        log("打卡成功")
         # 复核
         try:
             _, r3 = api_json("GET", TODAY_PATH, headers)
